@@ -1,0 +1,254 @@
+Duolingo-Hub-Cloud/
+├── index.html
+├── main.js
+├── package.json
+└── .github/
+    └── workflows/
+        └── build-win.yml
+        <!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duolingo-Hub Cloud</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f5f9; color: #111827; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 12px 20px;
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+    }
+    .left-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { font-weight: 700; font-size: 16px; }
+
+    .download-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid #2563eb;
+      background: #2563eb; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .account-btn {
+      display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px;
+      border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb;
+      cursor: pointer; font: inherit; color: #111827; text-align: left;
+    }
+    .avatar-circle {
+      width: 32px; height: 32px; border-radius: 50%; background: #dbeafe; color: #1d4ed8;
+      display: grid; place-items: center; font-weight: 700; font-size: 12px;
+    }
+    .account-name { font-size: 13px; font-weight: 700; display: block; line-height: 1.15; }
+    .account-sub { font-size: 11px; color: #6b7280; display: block; line-height: 1.15; }
+
+    .container { max-width: 1040px; margin: 18px auto; padding: 0 20px; display: grid; gap: 14px; }
+    .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px; }
+    .hidden { display: none; }
+
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .gate-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .gate-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .gate-desc { font-size: 13px; color: #4b5563; line-height: 1.45; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #f3f4f6; color: #374151; font-weight: 600; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .auth-form { display: grid; gap: 10px; max-width: 440px; }
+    .auth-form input[type="text"], .auth-form input[type="password"] {
+      width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    }
+    .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer; }
+
+    .btn {
+      padding: 9px 14px; border-radius: 9px; border: 1px solid #d1d5db;
+      background: #fff; color: #111827; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .module-card {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left;
+    }
+    .module-card:hover { border-color: #2563eb; }
+    .workspace { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="left-group">
+      <span class="brand-title">Duolingo-Hub Cloud</span>
+      <button type="button" class="download-btn" id="toggleDownloadBtn">Скачать приложение</button>
+    </div>
+
+    <button type="button" class="account-btn" id="openAuthBtn">
+      <span class="avatar-circle" id="avatarInitials">UA</span>
+      <span>
+        <span class="account-name" id="accountName">Гость</span>
+        <span class="account-sub" id="accountSub">Вход или регистрация</span>
+      </span>
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="panel hidden" id="downloadPanel">
+      <div class="panel-head">
+        <strong>Скачать Duolingo-Hub Cloud для Windows</strong>
+        <button type="button" class="btn" id="closeDownloadBtn">Закрыть</button>
+      </div>
+      <p class="gate-desc" id="releaseNote" style="margin-bottom:10px;">
+        Після публікації першого Release на GitHub посилання запрацює автоматично.
+      </p>
+      <a class="btn primary" id="winReleaseLink" href="#releases" target="_blank" rel="noopener">
+        Windows (.exe) — відкрити релізи
+      </a>
+    </section>
+
+    <section class="panel" id="authGate">
+      <div class="gate-box">
+        <div>
+          <div class="gate-title">Вход в Duolingo-Hub Cloud</div>
+          <div class="gate-desc">Войдите или создайте аккаунт, чтобы открыть разделы и сохранить сессию на этом устройстве:</div>
+          <div class="chips">
+            <span class="chip">Поиск устройства</span>
+            <span class="chip">Галерея</span>
+            <span class="chip">Найти друзей</span>
+            <span class="chip">Настройки</span>
+            <span class="chip">Файлы</span>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="ctaAuthBtn">Войти или создать аккаунт</button>
+      </div>
+
+      <div class="workspace hidden" id="authFormWrap">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLogin">Войти</button>
+          <button type="button" class="tab-btn" id="tabRegister">Создать аккаунт</button>
+        </div>
+        <form class="auth-form" id="authForm">
+          <input type="text" id="authUser" placeholder="Логин или email" required />
+          <input type="password" id="authPass" placeholder="Пароль (минимум 6 символов)" minlength="6" required />
+          <label class="remember-row">
+            <input type="checkbox" id="saveOnDevice" checked />
+            <span>Сохранить на этом устройстве</span>
+          </label>
+          <button type="submit" class="btn primary" id="authSubmitBtn">Войти и сохранить</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="hubPanel">
+      <div class="panel-head">
+        <div>
+          <strong>Разделы аккаунта</strong>
+          <div class="gate-desc" id="sessionInfo">Сессия активна</div>
+        </div>
+        <button type="button" class="btn" id="logoutBtn">Выйти</button>
+      </div>
+      <div class="modules-grid" id="modulesGrid">
+        <button type="button" class="module-card" data-mod="find"><strong>Поиск устройства</strong><span class="account-sub">Статус ПК</span></button>
+        <button type="button" class="module-card" data-mod="gallery"><strong>Галерея</strong><span class="account-sub">Скриншоты и фото</span></button>
+        <button type="button" class="module-card" data-mod="friends"><strong>Найти друзей</strong><span class="account-sub">Контакты</span></button>
+        <button type="button" class="module-card" data-mod="settings"><strong>Настройки</strong><span class="account-sub">Профиль и ПК</span></button>
+        <button type="button" class="module-card" data-mod="files"><strong>Файлы</strong><span class="account-sub">Облако</span></button>
+      </div>
+      <div class="workspace" id="moduleView">
+        <strong id="moduleViewTitle">Поиск устройства</strong>
+        <p class="gate-desc" id="moduleViewBody" style="margin-top:6px;">Выберите раздел выше.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "dh_cloud_session_v1";
+    const authGate = document.getElementById("authGate");
+    const authFormWrap = document.getElementById("authFormWrap");
+    const hubPanel = document.getElementById("hubPanel");
+    const downloadPanel = document.getElementById("downloadPanel");
+    const winReleaseLink = document.getElementById("winReleaseLink");
+
+    // Автопідстановка посилання на Releases, якщо сайт відкритий на GitHub Pages
+    const ghMatch = location.hostname.match(/^([^.]+)\.github\.io$/);
+    const repoName = location.pathname.split("/").filter(Boolean)[0];
+    if (ghMatch && repoName) {
+      winReleaseLink.href = `https://github.com/${ghMatch[1]}/${repoName}/releases/latest`;
+      document.getElementById("releaseNote").textContent = "Перехід до останнього релізу Windows-збірки на GitHub.";
+    }
+
+    let mode = "login";
+    let memorySession = null;
+    const desc = {
+      find: "Поиск устройства: статус підключення ПК та перевірка пристрою.",
+      gallery: "Галерея: фото та знімки екрана.",
+      friends: "Найти друзей: пошук і список контактів.",
+      settings: "Настройки: параметри профілю та пристрою.",
+      files: "Файлы: синхронізація документів."
+    };
+
+    function applySession(s) {
+      const active = s && s.user;
+      document.getElementById("accountName").textContent = active ? s.user : "Гость";
+      document.getElementById("accountSub").textContent = active ? (s.saved ? "Сохранено" : "Временная") : "Вход или регистрация";
+      document.getElementById("avatarInitials").textContent = active ? s.user.slice(0, 2).toUpperCase() : "UA";
+      document.getElementById("sessionInfo").textContent = active ? `Аккаунт: ${s.user}` : "";
+      authGate.classList.toggle("hidden", !!active);
+      hubPanel.classList.toggle("hidden", !active);
+    }
+
+    document.getElementById("toggleDownloadBtn").onclick = () => downloadPanel.classList.toggle("hidden");
+    document.getElementById("closeDownloadBtn").onclick = () => downloadPanel.classList.add("hidden");
+    document.getElementById("ctaAuthBtn").onclick = () => { authFormWrap.classList.remove("hidden"); document.getElementById("authUser").focus(); };
+    document.getElementById("openAuthBtn").onclick = () => {
+      if (memorySession || localStorage.getItem(STORAGE_KEY)) hubPanel.classList.toggle("hidden");
+      else authFormWrap.classList.toggle("hidden");
+    };
+
+    document.getElementById("tabLogin").onclick = () => {
+      mode = "login";
+      document.getElementById("tabLogin").classList.add("active");
+      document.getElementById("tabRegister").classList.remove("active");
+      document.getElementById("authSubmitBtn").textContent = "Войти и сохранить";
+    };
+    document.getElementById("tabRegister").onclick = () => {
+      mode = "register";
+      document.getElementById("tabRegister").classList.add("active");
+      document.getElementById("tabLogin").classList.remove("active");
+      document.getElementById("authSubmitBtn").textContent = "Создать и сохранить";
+    };
+
+    document.getElementById("authForm").onsubmit = (e) => {
+      e.preventDefault();
+      const user = document.getElementById("authUser").value.trim();
+      if (!user) return;
+      const saved = document.getElementById("saveOnDevice").checked;
+      const session = { user, mode, saved };
+      memorySession = session;
+      if (saved) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      else localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("authPass").value = "";
+      authFormWrap.classList.add("hidden");
+      applySession(session);
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      memorySession = null;
+      localStorage.removeItem(STORAGE_KEY);
+      applySession(null);
+    };
+
+    document.getElementById("modulesGrid").onclick = (e) => {
+      const card = e.target.closest(".module-card");
+      if (!card) return;
+      document.getElementById("moduleViewTitle").textContent = card.querySelector("strong").textContent;
+      document.getElementById("moduleViewBody").textContent = desc[card.dataset.mod] || "";
+    };
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { const parsed = JSON.parse(raw); if (parsed?.user) { memorySession = parsed; applySession(parsed); } }
+    } catch (_) {}
+  </script>
+</body>
+</html>
