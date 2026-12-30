@@ -325,3 +325,508 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duolingo-Hub Cloud</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f5f9; color: #111827; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 12px 20px;
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+    }
+    .left-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { font-weight: 700; font-size: 16px; }
+
+    .download-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid #2563eb;
+      background: #2563eb; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .account-btn {
+      display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px;
+      border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb;
+      cursor: pointer; font: inherit; color: #111827; text-align: left;
+    }
+    .avatar-circle {
+      width: 32px; height: 32px; border-radius: 50%; background: #dbeafe; color: #1d4ed8;
+      display: grid; place-items: center; font-weight: 700; font-size: 12px;
+    }
+    .account-name { font-size: 13px; font-weight: 700; display: block; line-height: 1.15; }
+    .account-sub { font-size: 11px; color: #6b7280; display: block; line-height: 1.15; }
+
+    .container { max-width: 1040px; margin: 18px auto; padding: 0 20px; display: grid; gap: 14px; }
+    .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px; }
+    .hidden { display: none; }
+
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .gate-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .gate-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .gate-desc { font-size: 13px; color: #4b5563; line-height: 1.45; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #f3f4f6; color: #374151; font-weight: 600; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .auth-form { display: grid; gap: 10px; max-width: 480px; }
+    .field-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; display: block; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="tel"], select {
+      width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    .phone-row { display: grid; grid-template-columns: 150px 1fr; gap: 8px; }
+    .form-error { font-size: 12px; color: #b91c1c; font-weight: 600; min-height: 16px; }
+    .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer; }
+
+    .btn {
+      padding: 9px 14px; border-radius: 9px; border: 1px solid #d1d5db;
+      background: #fff; color: #111827; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn.danger { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .module-card {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left;
+    }
+    .module-card.active, .module-card:hover { border-color: #2563eb; background: #eff6ff; }
+
+    .workspace { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e5e7eb; display: grid; gap: 12px; }
+    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .kv-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #f9fafb; }
+    .kv-box strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+    .photo-card { border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #f9fafb; }
+    .photo-card img { width: 100%; height: 115px; object-fit: cover; display: block; }
+    .photo-card .meta { padding: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; font-size: 13px; }
+    .status-ok { color: #15803d; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="left-group">
+      <span class="brand-title">Duolingo-Hub Cloud</span>
+      <button type="button" class="download-btn" id="toggleDownloadBtn">Скачать приложение</button>
+    </div>
+
+    <button type="button" class="account-btn" id="openAuthBtn">
+      <span class="avatar-circle" id="avatarInitials">UA</span>
+      <span>
+        <span class="account-name" id="accountName">Гость</span>
+        <span class="account-sub" id="accountSub">Вход или регистрация</span>
+      </span>
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="panel hidden" id="downloadPanel">
+      <div class="panel-head">
+        <strong>Скачать Duolingo-Hub Cloud для Windows</strong>
+        <button type="button" class="btn" id="closeDownloadBtn">Закрыть</button>
+      </div>
+      <p class="gate-desc" style="margin-bottom:10px;">
+        Откроет страницу последнего Release репозитория <code>sobolenko623-alt/Duolingo-Hub-Cloud</code>. Если файл <code>.exe</code> ещё не прикреплён к релизу, сначала соберите его через Actions или локально.
+      </p>
+      <a class="btn primary" id="winReleaseLink" href="https://github.com/sobolenko623-alt/Duolingo-Hub-Cloud/releases/latest" target="_blank" rel="noopener">
+        Windows (.exe) — открыть релизы
+      </a>
+    </section>
+
+    <section class="panel" id="authGate">
+      <div class="gate-box">
+        <div>
+          <div class="gate-title">Вход в Duolingo-Hub Cloud</div>
+          <div class="gate-desc">Войдите или создайте аккаунт, чтобы открыть разделы и сохранить данные на этом устройстве:</div>
+          <div class="chips">
+            <span class="chip">Поиск устройства</span>
+            <span class="chip">Галерея</span>
+            <span class="chip">Найти друзей</span>
+            <span class="chip">Настройки</span>
+            <span class="chip">Файлы</span>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="ctaAuthBtn">Войти или создать аккаунт</button>
+      </div>
+
+      <div class="workspace" id="authFormWrap">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLogin">Войти</button>
+          <button type="button" class="tab-btn" id="tabRegister">Создать аккаунт</button>
+        </div>
+        <form class="auth-form" id="authForm">
+          <div>
+            <label class="field-label" for="authUser">Логин или email</label>
+            <input type="text" id="authUser" placeholder="Логин или email" required />
+          </div>
+          <div>
+            <label class="field-label" for="authPass">Пароль (минимум 6 символов)</label>
+            <input type="password" id="authPass" placeholder="Пароль (минимум 6 символов)" minlength="6" required />
+          </div>
+          <div class="hidden" id="registerFields">
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="authPassConfirm">Подтверждение пароля</label>
+              <input type="password" id="authPassConfirm" placeholder="Повторите пароль" minlength="6" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="authBirthDate">Дата рождения</label>
+              <input type="date" id="authBirthDate" max="2026-12-30" />
+            </div>
+            <div>
+              <label class="field-label" for="authPhone">Номер телефона (необязательно для всех стран)</label>
+              <div class="phone-row">
+                <select id="authCountryCode" aria-label="Код страны">
+                  <option value="">Без кода</option>
+                  <option value="+380">🇺🇦 +380</option>
+                  <option value="+7">🇷🇺/🇰🇿 +7</option>
+                  <option value="+48">🇵🇱 +48</option>
+                  <option value="+49">🇩🇪 +49</option>
+                  <option value="+1">🇺🇸/🇨🇦 +1</option>
+                  <option value="+44">🇬🇧 +44</option>
+                  <option value="other">Другая страна</option>
+                </select>
+                <input type="tel" id="authPhone" placeholder="Необязательно" />
+              </div>
+            </div>
+          </div>
+          <label class="remember-row">
+            <input type="checkbox" id="saveOnDevice" checked />
+            <span>Сохранить на этом устройстве</span>
+          </label>
+          <div class="form-error" id="formError"></div>
+          <button type="submit" class="btn primary" id="authSubmitBtn">Войти и сохранить</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="hubPanel">
+      <div class="panel-head">
+        <div>
+          <strong>Разделы аккаунта</strong>
+          <div class="gate-desc" id="sessionInfo">Сессия активна</div>
+        </div>
+        <button type="button" class="btn" id="logoutBtn">Выйти</button>
+      </div>
+      <div class="modules-grid" id="modulesGrid">
+        <button type="button" class="module-card active" data-mod="find"><strong>Поиск устройства</strong><span class="account-sub">Статус ПК</span></button>
+        <button type="button" class="module-card" data-mod="gallery"><strong>Галерея</strong><span class="account-sub">Скриншоты и фото</span></button>
+        <button type="button" class="module-card" data-mod="friends"><strong>Найти друзей</strong><span class="account-sub">Контакты</span></button>
+        <button type="button" class="module-card" data-mod="settings"><strong>Настройки</strong><span class="account-sub">Профиль и ПК</span></button>
+        <button type="button" class="module-card" data-mod="files"><strong>Файлы</strong><span class="account-sub">Облако</span></button>
+      </div>
+      <div class="workspace" id="moduleView"></div>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = "dh_cloud_session_v2";
+    const DATA_PREFIX = "dh_cloud_data_v1_";
+    const authGate = document.getElementById("authGate");
+    const authFormWrap = document.getElementById("authFormWrap");
+    const hubPanel = document.getElementById("hubPanel");
+    const downloadPanel = document.getElementById("downloadPanel");
+    const registerFields = document.getElementById("registerFields");
+    const authPassConfirm = document.getElementById("authPassConfirm");
+    const authBirthDate = document.getElementById("authBirthDate");
+    const formError = document.getElementById("formError");
+    const moduleView = document.getElementById("moduleView");
+
+    let mode = "login";
+    let currentMod = "find";
+    let memorySession = null;
+    let memoryData = {};
+
+    function defaultData() {
+      return {
+        deviceName: "Dell AIO / Browser",
+        lastPing: "Не проверялось",
+        photos: [],
+        friends: ["Alex", "Maria"],
+        files: [{ name: "readme-cloud.txt", size: "1 KB", note: "Локальная заметка" }],
+        autoSync: true
+      };
+    }
+
+    function loadUserData(user) {
+      const fallback = defaultData();
+      try {
+        const raw = localStorage.getItem(DATA_PREFIX + user);
+        if (raw) return { ...fallback, ...JSON.parse(raw) };
+      } catch (_) {}
+      return { ...fallback, ...(memoryData[user] || {}) };
+    }
+
+    function saveUserData(user, data) {
+      memoryData[user] = data;
+      try { localStorage.setItem(DATA_PREFIX + user, JSON.stringify(data)); } catch (_) {}
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isRegister = mode === "register";
+      document.getElementById("tabLogin").classList.toggle("active", !isRegister);
+      document.getElementById("tabRegister").classList.toggle("active", isRegister);
+      registerFields.classList.toggle("hidden", !isRegister);
+      authPassConfirm.required = isRegister;
+      authBirthDate.required = isRegister;
+      document.getElementById("authSubmitBtn").textContent = isRegister ? "Создать и сохранить" : "Войти и сохранить";
+      formError.textContent = "";
+    }
+
+    function renderModule() {
+      if (!memorySession?.user) return;
+      const user = memorySession.user;
+      const data = loadUserData(user);
+
+      document.querySelectorAll(".module-card").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mod === currentMod);
+      });
+
+      if (currentMod === "find") {
+        moduleView.innerHTML = `
+          <div><strong>Поиск устройства</strong><div class="gate-desc">Проверка подключения и параметров текущего окна.</div></div>
+          <div class="kv-grid">
+            <div class="kv-box"><strong>Состояние</strong><span class="status-ok">${navigator.onLine ? "В сети" : "Офлайн"}</span></div>
+            <div class="kv-box"><strong>Устройство</strong><span>${data.deviceName}</span></div>
+            <div class="kv-box"><strong>Экран</strong><span>${window.screen.width}×${window.screen.height}</span></div>
+            <div class="kv-box"><strong>Последняя проверка</strong><span>${data.lastPing}</span></div>
+          </div>
+          <div class="row-flex">
+            <button type="button" class="btn primary" id="pingBtn">Проверить устройство</button>
+          </div>
+        `;
+        document.getElementById("pingBtn").onclick = () => {
+          data.lastPing = new Date().toLocaleTimeString();
+          saveUserData(user, data);
+          renderModule();
+        };
+      } else if (currentMod === "gallery") {
+        const cards = data.photos.length
+          ? data.photos.map((p, i) => `
+              <div class="photo-card">
+                <img src="${p.url}" alt="${p.name}" />
+                <div class="meta"><span>${p.name}</span><button type="button" class="btn danger" data-del-photo="${i}">×</button></div>
+              </div>
+            `).join("")
+          : `<div class="gate-desc">Пока пусто. Загрузите фото или скриншот.</div>`;
+        moduleView.innerHTML = `
+          <div><strong>Галерея</strong><div class="gate-desc">Локальные изображения сохраняются в браузере для ${user}.</div></div>
+          <div class="row-flex">
+            <input type="file" id="photoInput" accept="image/*" multiple />
+          </div>
+          <div class="gallery-grid">${cards}</div>
+        `;
+        document.getElementById("photoInput").onchange = (e) => {
+          const files = [...e.target.files];
+          files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              data.photos.unshift({ name: file.name, url: reader.result });
+              saveUserData(user, data);
+              renderModule();
+            };
+            reader.readAsDataURL(file);
+          });
+        };
+        moduleView.querySelectorAll("[data-del-photo]").forEach(btn => {
+          btn.onclick = () => {
+            data.photos.splice(Number(btn.dataset.delPhoto), 1);
+            saveUserData(user, data);
+            renderModule();
+          };
+        });
+      } else if (currentMod === "friends") {
+        const items = data.friends.map((f, i) => `
+          <div class="list-item"><span>${f}</span><button type="button" class="btn danger" data-del-friend="${i}">Удалить</button></div>
+        `).join("");
+        moduleView.innerHTML = `
+          <div><strong>Найти друзей</strong><div class="gate-desc">Список контактов аккаунта ${user}.</div></div>
+          <div class="row-flex">
+            <input type="text" id="friendInput" placeholder="Имя или логин друга" style="max-width:280px;" />
+            <button type="button" class="btn primary" id="addFriendBtn">Добавить</button>
+          </div>
+          <div style="display:grid;gap:8px;">${items || `<div class="gate-desc">Контактов нет.</div>`}</div>
+        `;
+        document.getElementById("addFriendBtn").onclick = () => {
+          const val = document.getElementById("friendInput").value.trim();
+          if (!val) return;
+          data.friends.push(val);
+          saveUserData(user, data);
+          renderModule();
+        };
+        moduleView.querySelectorAll("[data-del-friend]").forEach(btn => {
+          btn.onclick = () => {
+            data.friends.splice(Number(btn.dataset.delFriend), 1);
+            saveUserData(user, data);
+            renderModule();
+          };
+        });
+      } else if (currentMod === "settings") {
+        moduleView.innerHTML = `
+          <div><strong>Настройки</strong><div class="gate-desc">Параметры профиля и устройства.</div></div>
+          <div class="auth-form">
+            <div>
+              <label class="field-label" for="devNameInput">Название устройства</label>
+              <input type="text" id="devNameInput" value="${data.deviceName}" />
+            </div>
+            <div>
+              <label class="field-label" for="bdInput">Дата рождения</label>
+              <input type="date" id="bdInput" value="${memorySession.birthDate || ""}" />
+            </div>
+            <label class="remember-row">
+              <input type="checkbox" id="syncInput" ${data.autoSync ? "checked" : ""} />
+              <span>Автосохранение изменений разделов</span>
+            </label>
+            <div class="row-flex">
+              <button type="button" class="btn primary" id="saveSettingsBtn">Сохранить настройки</button>
+              <button type="button" class="btn danger" id="clearUserDataBtn">Очистить данные разделов</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("saveSettingsBtn").onclick = () => {
+          data.deviceName = document.getElementById("devNameInput").value.trim() || "Устройство";
+          data.autoSync = document.getElementById("syncInput").checked;
+          memorySession.birthDate = document.getElementById("bdInput").value;
+          saveUserData(user, data);
+          if (memorySession.saved) {
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(memorySession)); } catch (_) {}
+          }
+          applySession(memorySession);
+        };
+        document.getElementById("clearUserDataBtn").onclick = () => {
+          saveUserData(user, defaultData());
+          renderModule();
+        };
+      } else if (currentMod === "files") {
+        const items = data.files.map((f, i) => `
+          <div class="list-item">
+            <div><strong>${f.name}</strong> <span class="account-sub">${f.size} • ${f.note}</span></div>
+            <button type="button" class="btn danger" data-del-file="${i}">Удалить</button>
+          </div>
+        `).join("");
+        moduleView.innerHTML = `
+          <div><strong>Файлы</strong><div class="gate-desc">Список файлов и заметок в облачном профиле.</div></div>
+          <div class="row-flex">
+            <input type="file" id="fileInput" multiple />
+            <input type="text" id="noteInput" placeholder="Новая заметка / файл.txt" style="max-width:260px;" />
+            <button type="button" class="btn primary" id="addNoteBtn">Добавить</button>
+          </div>
+          <div style="display:grid;gap:8px;">${items || `<div class="gate-desc">Файлов нет.</div>`}</div>
+        `;
+        document.getElementById("fileInput").onchange = (e) => {
+          [...e.target.files].forEach(file => {
+            data.files.unshift({ name: file.name, size: `${Math.max(1, Math.round(file.size / 1024))} KB`, note: "Загружено" });
+          });
+          saveUserData(user, data);
+          renderModule();
+        };
+        document.getElementById("addNoteBtn").onclick = () => {
+          const val = document.getElementById("noteInput").value.trim();
+          if (!val) return;
+          data.files.unshift({ name: val.endsWith(".txt") ? val : `${val}.txt`, size: "1 KB", note: "Заметка" });
+          saveUserData(user, data);
+          renderModule();
+        };
+        moduleView.querySelectorAll("[data-del-file]").forEach(btn => {
+          btn.onclick = () => {
+            data.files.splice(Number(btn.dataset.delFile), 1);
+            saveUserData(user, data);
+            renderModule();
+          };
+        });
+      }
+    }
+
+    function applySession(s) {
+      const active = s && s.user;
+      document.getElementById("accountName").textContent = active ? s.user : "Гость";
+      document.getElementById("accountSub").textContent = active ? (s.saved ? "Сохранено" : "Временная") : "Вход или регистрация";
+      document.getElementById("avatarInitials").textContent = active ? s.user.slice(0, 2).toUpperCase() : "UA";
+      const extra = [];
+      if (active && s.birthDate) extra.push(`др: ${s.birthDate}`);
+      if (active && s.phone) extra.push(`тел: ${s.phone}`);
+      document.getElementById("sessionInfo").textContent = active ? `Аккаунт: ${s.user}${extra.length ? " • " + extra.join(" • ") : ""}` : "";
+      authGate.classList.toggle("hidden", !!active);
+      hubPanel.classList.toggle("hidden", !active);
+      if (active) renderModule();
+    }
+
+    document.getElementById("toggleDownloadBtn").onclick = () => downloadPanel.classList.toggle("hidden");
+    document.getElementById("closeDownloadBtn").onclick = () => downloadPanel.classList.add("hidden");
+    document.getElementById("ctaAuthBtn").onclick = () => { authFormWrap.classList.remove("hidden"); document.getElementById("authUser").focus(); };
+    document.getElementById("openAuthBtn").onclick = () => {
+      if (memorySession) hubPanel.classList.toggle("hidden");
+      else authFormWrap.classList.toggle("hidden");
+    };
+
+    document.getElementById("tabLogin").onclick = () => setMode("login");
+    document.getElementById("tabRegister").onclick = () => setMode("register");
+
+    document.getElementById("authForm").onsubmit = (e) => {
+      e.preventDefault();
+      formError.textContent = "";
+      const user = document.getElementById("authUser").value.trim();
+      const pass = document.getElementById("authPass").value;
+      if (!user) return;
+
+      let birthDate = "";
+      let phone = "";
+      if (mode === "register") {
+        if (pass !== authPassConfirm.value) {
+          formError.textContent = "Пароли не совпадают.";
+          return;
+        }
+        birthDate = authBirthDate.value;
+        if (!birthDate) {
+          formError.textContent = "Укажите дату рождения.";
+          return;
+        }
+        const code = document.getElementById("authCountryCode").value;
+        const rawPhone = document.getElementById("authPhone").value.trim();
+        if (rawPhone) phone = code && code !== "other" ? `${code} ${rawPhone}` : rawPhone;
+      }
+
+      const saved = document.getElementById("saveOnDevice").checked;
+      const session = { user, mode, saved, birthDate, phone };
+      memorySession = session;
+      if (saved) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+      } else {
+        try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+      }
+      document.getElementById("authPass").value = "";
+      authPassConfirm.value = "";
+      applySession(session);
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      memorySession = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+      applySession(null);
+    };
+
+    document.getElementById("modulesGrid").onclick = (e) => {
+      const card = e.target.closest(".module-card");
+      if (!card) return;
+      currentMod = card.dataset.mod;
+      renderModule();
+    };
+
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.user) { memorySession = parsed; applySession(parsed); }
+      }
+    } catch (_) {}
+  </script>
+</body>
+</html>
