@@ -1,11 +1,4 @@
-Duolingo-Hub-Cloud/
-├── index.html
-├── main.js
-├── package.json
-└── .github/
-    └── workflows/
-        └── build-win.yml
-        <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -55,10 +48,17 @@ Duolingo-Hub-Cloud/
     .tab-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
 
-    .auth-form { display: grid; gap: 10px; max-width: 440px; }
-    .auth-form input[type="text"], .auth-form input[type="password"] {
-      width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    .auth-form { display: grid; gap: 10px; max-width: 480px; }
+    .field-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; display: block; }
+    .auth-form input[type="text"],
+    .auth-form input[type="password"],
+    .auth-form input[type="date"],
+    .auth-form input[type="tel"],
+    .auth-form select {
+      width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff;
     }
+    .phone-row { display: grid; grid-template-columns: 150px 1fr; gap: 8px; }
+    .form-error { font-size: 12px; color: #b91c1c; font-weight: 600; min-height: 16px; }
     .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer; }
 
     .btn {
@@ -99,10 +99,10 @@ Duolingo-Hub-Cloud/
         <button type="button" class="btn" id="closeDownloadBtn">Закрыть</button>
       </div>
       <p class="gate-desc" id="releaseNote" style="margin-bottom:10px;">
-        Після публікації першого Release на GitHub посилання запрацює автоматично.
+        После публикации первого Release на GitHub ссылка откроет актуальный установщик.
       </p>
       <a class="btn primary" id="winReleaseLink" href="#releases" target="_blank" rel="noopener">
-        Windows (.exe) — відкрити релізи
+        Windows (.exe) — открыть релизы
       </a>
     </section>
 
@@ -122,18 +122,56 @@ Duolingo-Hub-Cloud/
         <button type="button" class="btn primary" id="ctaAuthBtn">Войти или создать аккаунт</button>
       </div>
 
-      <div class="workspace hidden" id="authFormWrap">
+      <div class="workspace" id="authFormWrap">
         <div class="tabs">
           <button type="button" class="tab-btn active" id="tabLogin">Войти</button>
           <button type="button" class="tab-btn" id="tabRegister">Создать аккаунт</button>
         </div>
         <form class="auth-form" id="authForm">
-          <input type="text" id="authUser" placeholder="Логин или email" required />
-          <input type="password" id="authPass" placeholder="Пароль (минимум 6 символов)" minlength="6" required />
+          <div>
+            <label class="field-label" for="authUser">Логин или email</label>
+            <input type="text" id="authUser" placeholder="Логин или email" required />
+          </div>
+
+          <div>
+            <label class="field-label" for="authPass">Пароль (минимум 6 символов)</label>
+            <input type="password" id="authPass" placeholder="Пароль (минимум 6 символов)" minlength="6" required />
+          </div>
+
+          <div class="hidden" id="registerFields">
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="authPassConfirm">Подтверждение пароля</label>
+              <input type="password" id="authPassConfirm" placeholder="Повторите пароль" minlength="6" />
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="authBirthDate">Дата рождения</label>
+              <input type="date" id="authBirthDate" max="2026-12-30" />
+            </div>
+
+            <div>
+              <label class="field-label" for="authPhone">Номер телефона (необязательно для всех стран)</label>
+              <div class="phone-row">
+                <select id="authCountryCode" aria-label="Код страны">
+                  <option value="">Без кода</option>
+                  <option value="+380">🇺🇦 +380</option>
+                  <option value="+7">🇷🇺/🇰🇿 +7</option>
+                  <option value="+48">🇵🇱 +48</option>
+                  <option value="+49">🇩🇪 +49</option>
+                  <option value="+1">🇺🇸/🇨🇦 +1</option>
+                  <option value="+44">🇬🇧 +44</option>
+                  <option value="other">Другая страна</option>
+                </select>
+                <input type="tel" id="authPhone" placeholder="Необязательно" />
+              </div>
+            </div>
+          </div>
+
           <label class="remember-row">
             <input type="checkbox" id="saveOnDevice" checked />
             <span>Сохранить на этом устройстве</span>
           </label>
+          <div class="form-error" id="formError"></div>
           <button type="submit" class="btn primary" id="authSubmitBtn">Войти и сохранить</button>
         </form>
       </div>
@@ -162,37 +200,55 @@ Duolingo-Hub-Cloud/
   </main>
 
   <script>
-    const STORAGE_KEY = "dh_cloud_session_v1";
+    const STORAGE_KEY = "dh_cloud_session_v2";
     const authGate = document.getElementById("authGate");
     const authFormWrap = document.getElementById("authFormWrap");
     const hubPanel = document.getElementById("hubPanel");
     const downloadPanel = document.getElementById("downloadPanel");
     const winReleaseLink = document.getElementById("winReleaseLink");
+    const registerFields = document.getElementById("registerFields");
+    const authPassConfirm = document.getElementById("authPassConfirm");
+    const authBirthDate = document.getElementById("authBirthDate");
+    const formError = document.getElementById("formError");
 
-    // Автопідстановка посилання на Releases, якщо сайт відкритий на GitHub Pages
     const ghMatch = location.hostname.match(/^([^.]+)\.github\.io$/);
     const repoName = location.pathname.split("/").filter(Boolean)[0];
     if (ghMatch && repoName) {
       winReleaseLink.href = `https://github.com/${ghMatch[1]}/${repoName}/releases/latest`;
-      document.getElementById("releaseNote").textContent = "Перехід до останнього релізу Windows-збірки на GitHub.";
+      document.getElementById("releaseNote").textContent = "Переход к последнему релизу Windows-зборки на GitHub.";
     }
 
     let mode = "login";
     let memorySession = null;
     const desc = {
-      find: "Поиск устройства: статус підключення ПК та перевірка пристрою.",
-      gallery: "Галерея: фото та знімки екрана.",
-      friends: "Найти друзей: пошук і список контактів.",
-      settings: "Настройки: параметри профілю та пристрою.",
-      files: "Файлы: синхронізація документів."
+      find: "Поиск устройства: статус подключения ПК и проверка устройства.",
+      gallery: "Галерея: фото и снимки экрана.",
+      friends: "Найти друзей: поиск и список контактов.",
+      settings: "Настройки: параметры профиля и устройства.",
+      files: "Файлы: синхронизация документов."
     };
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isRegister = mode === "register";
+      document.getElementById("tabLogin").classList.toggle("active", !isRegister);
+      document.getElementById("tabRegister").classList.toggle("active", isRegister);
+      registerFields.classList.toggle("hidden", !isRegister);
+      authPassConfirm.required = isRegister;
+      authBirthDate.required = isRegister;
+      document.getElementById("authSubmitBtn").textContent = isRegister ? "Создать и сохранить" : "Войти и сохранить";
+      formError.textContent = "";
+    }
 
     function applySession(s) {
       const active = s && s.user;
       document.getElementById("accountName").textContent = active ? s.user : "Гость";
       document.getElementById("accountSub").textContent = active ? (s.saved ? "Сохранено" : "Временная") : "Вход или регистрация";
       document.getElementById("avatarInitials").textContent = active ? s.user.slice(0, 2).toUpperCase() : "UA";
-      document.getElementById("sessionInfo").textContent = active ? `Аккаунт: ${s.user}` : "";
+      const extra = [];
+      if (active && s.birthDate) extra.push(`др: ${s.birthDate}`);
+      if (active && s.phone) extra.push(`тел: ${s.phone}`);
+      document.getElementById("sessionInfo").textContent = active ? `Аккаунт: ${s.user}${extra.length ? " • " + extra.join(" • ") : ""}` : "";
       authGate.classList.toggle("hidden", !!active);
       hubPanel.classList.toggle("hidden", !active);
     }
@@ -205,30 +261,44 @@ Duolingo-Hub-Cloud/
       else authFormWrap.classList.toggle("hidden");
     };
 
-    document.getElementById("tabLogin").onclick = () => {
-      mode = "login";
-      document.getElementById("tabLogin").classList.add("active");
-      document.getElementById("tabRegister").classList.remove("active");
-      document.getElementById("authSubmitBtn").textContent = "Войти и сохранить";
-    };
-    document.getElementById("tabRegister").onclick = () => {
-      mode = "register";
-      document.getElementById("tabRegister").classList.add("active");
-      document.getElementById("tabLogin").classList.remove("active");
-      document.getElementById("authSubmitBtn").textContent = "Создать и сохранить";
-    };
+    document.getElementById("tabLogin").onclick = () => setMode("login");
+    document.getElementById("tabRegister").onclick = () => setMode("register");
 
     document.getElementById("authForm").onsubmit = (e) => {
       e.preventDefault();
+      formError.textContent = "";
       const user = document.getElementById("authUser").value.trim();
+      const pass = document.getElementById("authPass").value;
       if (!user) return;
+
+      let birthDate = "";
+      let phone = "";
+      if (mode === "register") {
+        const confirmPass = authPassConfirm.value;
+        if (pass !== confirmPass) {
+          formError.textContent = "Пароли не совпадают.";
+          return;
+        }
+        birthDate = authBirthDate.value;
+        if (!birthDate) {
+          formError.textContent = "Укажите дату рождения.";
+          return;
+        }
+        const code = document.getElementById("authCountryCode").value;
+        const rawPhone = document.getElementById("authPhone").value.trim();
+        if (rawPhone) {
+          phone = code && code !== "other" ? `${code} ${rawPhone}` : rawPhone;
+        }
+      }
+
       const saved = document.getElementById("saveOnDevice").checked;
-      const session = { user, mode, saved };
+      const session = { user, mode, saved, birthDate, phone };
       memorySession = session;
       if (saved) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
       else localStorage.removeItem(STORAGE_KEY);
+
       document.getElementById("authPass").value = "";
-      authFormWrap.classList.add("hidden");
+      authPassConfirm.value = "";
       applySession(session);
     };
 
@@ -247,7 +317,10 @@ Duolingo-Hub-Cloud/
 
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { const parsed = JSON.parse(raw); if (parsed?.user) { memorySession = parsed; applySession(parsed); } }
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.user) { memorySession = parsed; applySession(parsed); }
+      }
     } catch (_) {}
   </script>
 </body>
