@@ -1766,3 +1766,236 @@
     </p>
   </details>
 </section>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duolingo-Hub Cloud</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f3f5f9;
+      color: #111827;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-size: 17px; font-weight: 700; color: #111827; }
+
+    .btn-primary {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #2563eb;
+    }
+    .btn-secondary {
+      display: inline-block;
+      background: #f9fafb;
+      color: #111827;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+    }
+
+    .guest-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .guest-title { font-size: 13px; font-weight: 700; line-height: 1.15; }
+    .guest-sub { font-size: 11px; color: #6b7280; line-height: 1.15; }
+
+    .wrap { max-width: 1040px; margin: 22px auto; padding: 0 20px; display: grid; gap: 16px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .lead { font-size: 14px; color: #4b5563; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .divider { height: 1px; background: #e5e7eb; margin: 18px 0; }
+
+    .mode-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .mode-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+    }
+    .mode-link.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+
+    details.auth-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fcfcfd;
+      margin-bottom: 12px;
+    }
+    details.auth-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1f2937;
+    }
+
+    .field { margin-top: 14px; max-width: 560px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #ffffff;
+      font-family: inherit;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .submit-wide {
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      margin-top: 18px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #2563eb;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .grid-mods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .mod-tile {
+      display: block;
+      text-decoration: none;
+      color: #111827;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .mod-tile span { display: block; font-size: 12px; color: #6b7280; font-weight: 400; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">Duolingo-Hub Cloud</span>
+      <a class="btn-primary" href="https://github.com/sobolenko623-alt/Duolingo-Hub-Cloud/releases/latest" target="_blank" rel="noopener noreferrer">Скачать приложение</a>
+    </div>
+    <div class="guest-pill">
+      <span class="avatar">UA</span>
+      <span>
+        <span class="guest-title">Гость</span>
+        <span class="guest-sub">Вход или регистрация</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h1>Вход в Duolingo-Hub Cloud</h1>
+          <p class="lead">Войдите или создайте аккаунт, чтобы открыть разделы и сохранить данные на этом устройстве:</p>
+        </div>
+        <a class="btn-primary" href="#login-box">Войти или создать аккаунт</a>
+      </div>
+
+      <div class="chips">
+        <span class="chip">Поиск устройства</span>
+        <span class="chip">Галерея</span>
+        <span class="chip">Найти друзей</span>
+        <span class="chip">Настройки</span>
+        <span class="chip">Файлы</span>
+        <span class="chip">Почта</span>
+        <span class="chip">Календарь</span>
+        <span class="chip">SMS</span>
+        <span class="chip">Заметки</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mode-bar">
+        <a class="mode-link active" href="#login-box">Войти</a>
+        <a class="mode-link" href="#register-box">Создать аккаунт</a>
+        <a class="mode-link" href="#forgot-box
