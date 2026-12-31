@@ -1649,3 +1649,120 @@
     </table>
   </section>
 </details>
+<section id="mail-module">
+  <h2>Почта Duolingo-Hub</h2>
+  <p>Ящик: <b>user@duolingohub.com</b></p>
+
+  <p>
+    <label for="mail-handle">Имя ящика:</label>
+    <input type="text" id="mail-handle" placeholder="sobolenko623" />
+    <span>@duolingohub.com</span>
+    <a href="#mail-compose">Продолжить</a>
+  </p>
+
+  <details id="mail-compose">
+    <summary><b>+ Новое сообщение</b></summary>
+    <form action="#" method="post">
+      <p>
+        <label for="mail-to">Кому:</label><br />
+        <input type="text" id="mail-to" name="to" placeholder="maria@duolingohub.com" />
+      </p>
+      <p>
+        <label for="mail-subject">Тема:</label><br />
+        <input type="text" id="mail-subject" name="subject" placeholder="Тема письма" />
+      </p>
+      <p>
+        <label for="mail-link">Ссылка:</label><br />
+        <input type="url" id="mail-link" name="link" placeholder="https://www.duolingo.com/super" />
+      </p>
+      <p>
+        <label for="mail-body">Описание:</label><br />
+        <textarea id="mail-body" name="body" rows="4" cols="50" placeholder="Текст сообщения"></textarea>
+      </p>
+      <p>
+        <label for="mail-files">Файлы для работы:</label><br />
+        <input type="file" id="mail-files" name="files" multiple />
+      </p>
+      <p>
+        <button type="submit">Отправить</button>
+      </p>
+    </form>
+  </details>
+
+  <hr />
+
+  <details open>
+    <summary><b>Вся почта</b></summary>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+      <thead>
+        <tr>
+          <th>Папка / Статус</th>
+          <th>От / Кому</th>
+          <th>Тема, описание, ссылка и файлы</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Непрочитанное</b></td>
+          <td>От: alex@duolingohub.com<br />Кому: user@duolingohub.com</td>
+          <td>
+            <b>Рабочий файл и ссылка</b><br />
+            Проверь макет и заметки к релизу.<br />
+            Ссылка: <a href="https://github.com/sobolenko623-alt/Duolingo-Hub-Cloud" target="_blank" rel="noopener noreferrer">Duolingo-Hub-Cloud</a><br />
+            Файл: <code>spec-v1.txt</code>
+          </td>
+          <td>
+            <a href="#spam-1">Спам</a> | <a href="#block-1"><font color="#dc2626"><b>Заблокировать</b></font></a>
+          </td>
+        </tr>
+        <tr id="spam-1" bgcolor="#fef2f2">
+          <td><font color="#dc2626"><b>СПАМ / ЗАБЛОКИРОВАНО</b></font></td>
+          <td>От: promo-scam@offers-win.example<br />Кому: user@duolingohub.com</td>
+          <td>
+            <b>Срочная реклама: приз 10 000$</b><br />
+            Рекламная рассылка от мошенника.<br />
+            Ссылка: <a href="https://example.com/promo" target="_blank" rel="noopener noreferrer">example.com/promo</a>
+          </td>
+          <td>
+            <font color="#dc2626"><b>Заблокировано</b></font> | <a href="#unblock-1">Удалить</a>
+          </td>
+        </tr>
+        <tr>
+          <td><b>Отправленные</b></td>
+          <td>От: user@duolingohub.com<br />Кому: maria@duolingohub.com</td>
+          <td>
+            <b>Документы по проекту</b><br />
+            Отправил файл для работы.<br />
+            Файл: <code>report-work.pdf</code>
+          </td>
+          <td>
+            <a href="#del-sent-1">Удалить</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+
+  <details>
+    <summary><b>Непрочитанные</b></summary>
+    <p><b>Рабочий файл и ссылка</b> — от alex@duolingohub.com (<code>spec-v1.txt</code>)</p>
+  </details>
+
+  <details>
+    <summary><b>Отправленные</b> (выслал пользователь другому человеку)</summary>
+    <p><b>Документы по проекту</b> — кому maria@duolingohub.com (<code>report-work.pdf</code>)</p>
+  </details>
+
+  <details>
+    <summary><b>Исходящие</b> (прислал другой человек пользователю)</summary>
+    <p><b>Рабочий файл и ссылка</b> — от alex@duolingohub.com</p>
+  </details>
+
+  <details>
+    <summary><font color="#dc2626"><b>Спам и заблокированные</b></font></summary>
+    <p bgcolor="#fef2f2">
+      <font color="#dc2626"><b>СПАМ / ЗАБЛОКИРОВАНО:</b></font> promo-scam@offers-win.example — реклама и мошенничество.
+    </p>
+  </details>
+</section>
