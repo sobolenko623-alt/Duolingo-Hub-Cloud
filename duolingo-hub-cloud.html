@@ -2314,3 +2314,221 @@
   </main>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duolingo-Hub Cloud</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f3f5f9;
+      color: #111827;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-size: 17px; font-weight: 700; color: #111827; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #2563eb;
+      cursor: pointer;
+    }
+
+    .guest-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .guest-title { font-size: 13px; font-weight: 700; line-height: 1.15; display: block; }
+    .guest-sub { font-size: 11px; color: #6b7280; line-height: 1.15; display: block; }
+
+    .wrap { max-width: 1040px; margin: 22px auto; padding: 0 20px; display: grid; gap: 16px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .lead { font-size: 14px; color: #4b5563; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .divider { height: 1px; background: #e5e7eb; margin: 18px 0; }
+
+    /* Переключение вкладок без JavaScript */
+    .tab-radio { display: none; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-label {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #tab-login:checked ~ .tabs label[for="tab-login"],
+    #tab-register:checked ~ .tabs label[for="tab-register"] {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .tab-panel { display: none; max-width: 600px; }
+    #tab-login:checked ~ .panels .panel-login { display: block; }
+    #tab-register:checked ~ .panels .panel-register { display: block; }
+
+    .field { margin-top: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .phone-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #374151;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .check-row input { margin-top: 2px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">Duolingo-Hub Cloud</span>
+      <a class="btn-primary" href="https://github.com/sobolenko623-alt/Duolingo-Hub-Cloud/releases/latest" target="_blank" rel="noopener noreferrer">Скачать приложение</a>
+    </div>
+    <div class="guest-pill">
+      <span class="avatar">UA</span>
+      <span>
+        <span class="guest-title">Гость</span>
+        <span class="guest-sub">Вход или регистрация</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h1>Вход в Duolingo-Hub Cloud</h1>
+          <p class="lead">Войдите или создайте аккаунт, чтобы открыть разделы и сохранить данные на этом устройстве:</p>
+        </div>
+        <label class="btn-primary" for="tab-register">Войти или создать аккаунт</label>
+      </div>
+
+      <div class="chips">
+        <span class="chip">Поиск устройства</span>
+        <span class="chip">Галерея</span>
+        <span class="chip">Найти друзей</span>
+        <span class="chip">Настройки</span>
+        <span class="chip">Файлы</span>
+        <span class="chip">Почта</span>
+        <span class="chip">Календарь</span>
+        <span class="chip">SMS</span>
+        <span class="chip">Заметки</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <input class="tab-radio" type="radio" name="authTab" id="tab-login" checked />
+      <input class="tab-radio" type="radio" name="authTab" id="tab-register" />
+
+      <div class="tabs">
+        <label class="tab-label" for="tab-login">Войти</label>
+        <label class="tab-label" for="tab-register">Создать аккаунт</label>
+      </div>
+
+      <div class="panels">
+        <form class="tab-panel panel-login" action="#" method="post">
+          <div class="field">
+            <label for="login-contact">Электронная почта или номер телефона</label>
+            <input id="login-contact" type="text" placeholder="name@example.com или +380..." required />
+          </div>
+          <div class="field">
+            <label for="login-birth">Дата рождения</label>
+            <input id="login-birth" type="date" max="2026-12-31" required />
+          </div>
+          <div class="field">
+            <label for="login-pass">
